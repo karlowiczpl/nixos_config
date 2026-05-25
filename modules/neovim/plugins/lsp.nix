@@ -2,6 +2,7 @@
 
 {
   inlayHints.enable = true;
+  programs.luasnip.enable = true;
 
   plugins = {
     lsp = {
@@ -16,15 +17,20 @@
         gopls.enable = true;
         pyright.enable = true;
         lua_ls.enable = true;
-        rust_analyzer.enable = true;
         ts_ls.enable = true;
         html.enable = true;
         cssls.enable = true;
-        jsonls.enable = true;
+        esonls.enable = true;
         yamlls.enable = true;
         dockerls.enable = true;
         taplo.enable = true;
         cmake.enable = true;
+        rust_analyzer = {
+          enable = true;
+
+          installCargo = true;
+          installRustc = true;
+        };
       };
 
       keymaps.lspBuf = {

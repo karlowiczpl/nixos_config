@@ -10,6 +10,8 @@ let
   ];
   gui = with pkgs; [
     nautilus
+    alacritty
+    spotify
   ];
   virt = with pkgs; [
     gnome-boxes
@@ -21,12 +23,6 @@ let
   sys = with pkgs; [
     home-manager
   ];
-  nvim = with pkgs; [
-    tree-sitter
-    ripgrep
-    _0xproto
-    grc
-  ];
 in
 
 {
@@ -36,6 +32,5 @@ in
     ++ gui
     ++ virt
     ++ dev
-    ++ sys
-    ++ nvim;
+    ++ sys;
 }

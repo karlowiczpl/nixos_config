@@ -1,6 +1,7 @@
 { pkgs, ... }:
 
 {
+  plugins.web-devicons.enable = true;
   plugins.bufferline = {
     enable = true;
   };

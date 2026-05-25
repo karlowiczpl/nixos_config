@@ -1,38 +1,58 @@
 {
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+  description = "A simple flake for home-manager";
 
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
- 
-    nixvim = {
-      url = "github:nix-community/nixvim";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+  inputs = {
+	nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+	flake-parts = {
+	      url = "github:hercules-ci/flake-parts";
+	      inputs.nixpkgs-lib.follows = "nixpkgs";
+	    };
+
+	home-manager = {
+	    type = "github";
+	    owner = "nix-community";
+	    repo = "home-manager";
+	    inputs.nixpkgs.follows = "nixpkgs";
+	  };
+
+	nixvim = {
+	      url = "github:nix-community/nixvim";
+	      inputs.nixpkgs.follows = "nixpkgs";
+	    };
   };
 
-  outputs = { nixpkgs, home-manager, nixvim, ... }@inputs: {
-    nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      specialArgs = { inherit inputs; };
-      modules = [
-        ./configuration.nix
-	./hardware-configuration.nix
-        home-manager.nixosModules.home-manager
+  outputs = inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [ "x86_64-linux" ];
+      perSystem =
+        { pkgs, self', inputs', system, ... }:
         {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.users.karol = {
-	    imports = [
-	      inputs.nixvim.homeModules.nixvim
-	      ./home-manager/home.nix
-	    ];
+	  packages = {
+	    inherit (inputs'.home-manager.packages) home-manager;
 	  };
-          home-manager.extraSpecialArgs = { inherit inputs; };
-        }
-      ];
-    };
+        };
+	flake = 
+	  let
+	    system = "x86_64-linux";
+	    pkgs = import inputs.nixpkgs {
+	      system = "x86_64-linux";
+	      config = {
+		allowUnfree = true;
+	      };
+	    };
+	  in
+	  {
+	    homeConfigurations.karol = inputs.home-manager.lib.homeManagerConfiguration {
+	      inherit pkgs;
+	      extraSpecialArgs = { inherit inputs; };
+	      modules = [ ./home.nix ];
+	    };
+	    nixosConfigurations.karol = inputs.nixpkgs.lib.nixosSystem {
+	      inherit system;
+	      modules = [
+	        ./configuration.nix
+	      ];
+	    };
+	  };
   };
 }
