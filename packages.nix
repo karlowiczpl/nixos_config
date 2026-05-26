@@ -21,7 +21,14 @@ let
     git
   ];
   sys = with pkgs; [
+    grc
+    freecad
     home-manager
+    gtk3
+    glib
+    gsettings-desktop-schemas
+    xdg-desktop-portal
+    xdg-desktop-portal-gtk
   ];
 in
 
@@ -33,4 +40,16 @@ in
     ++ virt
     ++ dev
     ++ sys;
+
+  programs.steam = {
+    enable = true;
+    remotePlay.openFirewall = true;
+    dedicatedServer.openFirewall = true;
+  };
+
+  xdg.portal.enable = true;
+
+  xdg.portal.extraPortals = with pkgs; [
+    xdg-desktop-portal-gtk
+  ];
 }
